@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Güvenli olmak için: Sistem Uyarısı</title>
+  <style>
+    /* Genel stil: hacker estetiği - siyah, yeşil metin, matrix arkaplan */
+    :root{
+      --bg:#000;
+      --green:#39ff14;
+      --muted:rgba(57,255,20,0.08);
+      --mono: "Courier New", Courier, monospace;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      background:linear-gradient(180deg,#010101 0%, #020202 60%);
+      color:var(--green);
+      font-family:var(--mono);
+      -webkit-font-smoothing:antialiased;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* matrix-like falling code columns (subtle) */
+    .matrix {
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background-image:
+        radial-gradient(ellipse at 10% 10%, rgba(57,255,20,0.02) 0 1px, transparent 2px),
+        radial-gradient(ellipse at 80% 20%, rgba(57,255,20,0.01) 0 1px, transparent 2px);
+      mix-blend-mode:screen;
+    }
+
+    .panel{
+      backdrop-filter: blur(4px) saturate(120%);
+      border:1px solid rgba(57,255,20,0.08);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      padding:28px;
+      width:880px;
+      max-width:94%;
+      border-radius:10px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.65));
+    }
+
+    h1{
+      margin:0 0 10px 0;
+      font-size:28px;
+      letter-spacing:1px;
+    }
+    p.lead{
+      margin:0 0 18px 0;
+      color:var(--green);
+      opacity:0.9;
+    }
+
+    .terminal {
+      background:rgba(0,0,0,0.65);
+      padding:18px;
+      border-radius:6px;
+      border:1px solid rgba(57,255,20,0.06);
+      min-height:120px;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      flex-wrap:wrap;
+    }
+
+    .code {
+      flex:1 1 420px;
+      font-size:14px;
+      line-height:1.45;
+      white-space:pre-wrap;
+    }
+
+    .countdown {
+      min-width:160px;
+      text-align:center;
+      font-size:40px;
+      font-weight:700;
+      padding:8px 14px;
+      border-radius:6px;
+      background:linear-gradient(180deg, rgba(57,255,20,0.03), rgba(57,255,20,0.01));
+      border:1px solid rgba(57,255,20,0.06);
+    }
+
+    .small {
+      font-size:12px;
+      color:rgba(57,255,20,0.75);
+    }
+
+    .cta {
+      margin-top:16px;
+      display:flex;
+      gap:12px;
+    }
+    .btn {
+      font-family:var(--mono);
+      border:1px solid rgba(57,255,20,0.09);
+      background:transparent;
+      color:var(--green);
+      padding:10px 14px;
+      border-radius:6px;
+      cursor:pointer;
+      transition:transform .12s ease;
+    }
+    .btn:active{ transform:translateY(1px) }
+
+    /* glitch effect for the big status text */
+    .status {
+      font-size:18px;
+      font-weight:700;
+      letter-spacing:1px;
+      position:relative;
+      display:inline-block;
+      transform-origin:center;
+    }
+    .status::before, .status::after{
+      content:attr(data-text);
+      position:absolute;
+      left:0; top:0;
+      clip:rect(0,9999px,0,0);
+      opacity:0.85;
+    }
+    .status::before{ left:1px; text-shadow:-1px 0 var(--green); }
+    .status::after{ left:-1px; text-shadow:1px 0 rgba(255,0,0,0.28); }
+
+    /* responsive */
+    @media (max-width:640px){
+      .terminal{ flex-direction:column; }
+      .countdown{ font-size:34px; min-width:120px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="matrix" aria-hidden="true"></div>
+
+  <div class="panel" role="main" aria-labelledby="title">
+    <h1 id="title">Sistem Uyarısı — Güvenli Demo</h1>
+    <p class="lead">Bu sayfa görsel olarak “hacker” estetiği kullanır. Bu <strong>zararsız bir demodur</strong>. Lütfen kötü amaçlarla kullanmayın.</p>
+
+    <div class="terminal" role="region" aria-live="polite">
+      <div class="code" id="log">
+<code>
+[00:00] Bağlantı: <span class="small">güvenli-demo.local</span>
+[00:01] Tarama başlatıldı...
+[00:02] Risk analizi: <strong class="status" data-text="DEMO">MO</strong>
+[00:03] Kullanıcıya 10 saniyelik güvenlik bildirimi gösteriliyor.
+</code>
+      </div>
+
+      <div>
+        <div class="countdown" id="count">10</div>
+        <div style="margin-top:10px;text-align:center;">
+          <div class="small">Sayım sona erdiğinde hack  mesajı gösterilecektir.</div>
+          <div class="cta">
+            <button class="btn" id="exitBtn">Güvenli Çık (Tavsiye)</button>
+            <button class="btn" id="stayBtn">lutfen bu siteden cikin virus var</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="result" style="margin-top:14px;color:var(--green);font-size:13px;display:none">
+      <strong> Sonuç:</strong> Bu sayfa tehlikeli cikmaniz gerek....   hack hack
+  </div>
+
+  <script>
+    // Güvenli, zararsız countdown
+    let time = 10;
+    const countEl = document.getElementById('count');
+    const logEl = document.getElementById('log');
+    const resultEl = document.getElementById('result');
+    const exitBtn = document.getElementById('exitBtn');
+    const stayBtn = document.getElementById('stayBtn');
+
+    function appendLog(text){
+      logEl.innerHTML += '\n' + text;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    const timer = setInterval(()=>{
+      time--;
+      countEl.textContent = time;
+      appendLog(`[00:${String(10-time).padStart(2,'0')}] Geri sayım: ${time}s`);
+      if(time <= 0){
+        clearInterval(timer);
+        appendLog('[00:10] Sayım tamamlandı — demo sonucu gösteriliyor.');
+        showResult();
+      }
+    }, 1000);
+
+    function showResult(){
+      resultEl.style.display = 'block';
+      // Daha belirgin bir demo mesajı
+      resultEl.innerHTML = '<strong>Demo Sonucu:</strong> Bu yalnızca görsel bir sunumdur. Bu sayfa kimseye zarar vermez. Güvenliğinizi önemsiyoruz — şüphe halinde tarayıcıyı kapatın.';
+    }
+
+    exitBtn.addEventListener('click', ()=>{
+      // zararsız: yönlendirme yerine kullanıcıyı bilgilendir
+      appendLog('[Kullanıcı] Güvenli çıkış seçildi.');
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = '<strong>Güvenli Çıkış:</strong> Lütfen tarayıcı sekmesini kapatın veya başka bir sayfaya gidin.';
+      clearInterval(timer);
+      countEl.textContent = '—';
+    });
+
+    stayBtn.addEventListener('click', ()=>{
+      appendLog('[Kullanıcı] Demo devam ettirildi.');
+      clearInterval(timer);
+      countEl.textContent = '—';
+      showResult();
+    });
+  </script>
+</body>
+</html>  not:bu site tehlikelidir lütfen çıkın hackerlar olabilir tehlikeli çık
